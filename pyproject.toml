@@ -1,18 +1,41 @@
 [project]
 name = "django-inforu-email-backend"
 version = "0.1.0"
-description = "Add your description here"
+description = "A Django email backend that sends emails through InforU"
 license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 readme = "README.md"
 authors = [
     { name = "Alon Palgy" }
 ]
+classifiers = [
+    "Framework :: Django",
+    "Intended Audience :: Developers",
+]
 requires-python = ">=3.11"
-dependencies = []
-
-[project.scripts]
-django-inforu-email-backend = "django_inforu_email_backend:main"
+dependencies = [
+    "django>=5.2",
+    "requests>=2",
+]
 
 [build-system]
 requires = ["uv_build>=0.13.7,<0.14.0"]
 build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-django>=4.14.0",
+    "ruff>=0.17.8",
+]
+
+[project.urls]
+Homepage = "https://github.com/alon-p/django-inforu-email-backend"
+Issues = "https://github.com/alon-p/django-inforu-email-backend/issues"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+pythonpath = ["."]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "DJ"]

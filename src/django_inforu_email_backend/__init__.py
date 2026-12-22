@@ -1,2 +1,1 @@
-def main() -> None:
-    print("Hello from django-inforu-email-backend!")
+"""A Django email backend that sends emails through Inforu."""
