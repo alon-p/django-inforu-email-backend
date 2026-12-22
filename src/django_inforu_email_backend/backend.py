@@ -2,6 +2,7 @@
 
 import base64
 import logging
+import mimetypes
 from collections.abc import Sequence
 from email.message import MIMEPart
 from email.mime.base import MIMEBase
@@ -24,6 +25,7 @@ from django_inforu_email_backend.settings import load_settings
 logger = logging.getLogger(__name__)
 
 SUCCESS_STATUS_ID = 1
+DEFAULT_ATTACHMENT_NAME = "attachment"
 
 
 class InforuEmailBackend(BaseEmailBackend):
@@ -72,14 +74,22 @@ class InforuEmailBackend(BaseEmailBackend):
             # `str`: a lazy translation can't be turned into JSON.
             "Subject": str(message.subject),
             "Body": self._html_body(message),
-            "IncludeContacts": [{"Email": email} for email in message.recipients()],
+            "IncludeContacts": [
+                {"Email": self._bare_address(recipient)}
+                for recipient in message.recipients()
+            ],
         }
         if message.reply_to:
             # Inforu takes a single reply-to address.
-            data["ReplyAddress"] = message.reply_to[0]
+            data["ReplyAddress"] = self._bare_address(message.reply_to[0])
         if message.attachments:
             data["Attachments"] = [self._attachment(a) for a in message.attachments]
         return {"Data": data}
+
+    def _bare_address(self, address: str) -> str:
+        """`user@example.com` out of `Name <user@example.com>`."""
+        # One that can't be parsed is sent as it is, for Inforu to refuse.
+        return parseaddr(address)[1] or address
 
     def _html_body(self, message: EmailMessage) -> str:
         """Inforu takes one HTML body, so a plain-text one is turned into HTML."""
@@ -102,6 +112,10 @@ class InforuEmailBackend(BaseEmailBackend):
         filename, content, mimetype = attachment
         if isinstance(content, str):
             content = content.encode()
+        if not filename:
+            # Django allows an attachment without a name.
+            extension = mimetypes.guess_extension(mimetype) or ""
+            filename = f"{DEFAULT_ATTACHMENT_NAME}{extension}"
         return {
             "Name": filename,
             "ContentType": mimetype,
