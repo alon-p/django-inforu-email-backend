@@ -1,7 +1,7 @@
 [project]
 name = "django-inforu-email-backend"
 version = "0.1.0"
-description = "A Django email backend that sends emails through InforU"
+description = "An unofficial Django email backend that sends emails through InforU"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]
 readme = "README.md"
@@ -9,8 +9,20 @@ authors = [
     { name = "Alon Palgy" }
 ]
 classifiers = [
+    "Development Status :: 4 - Beta",
     "Framework :: Django",
+    "Framework :: Django :: 5.2",
+    "Framework :: Django :: 6.0",
+    "Framework :: Django :: 6.1",
     "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Communications :: Email",
 ]
 requires-python = ">=3.11"
 dependencies = [

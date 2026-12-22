@@ -1,6 +1,14 @@
 # django-inforu-email-backend
 
+[![PyPI](https://img.shields.io/pypi/v/django-inforu-email-backend)](https://pypi.org/project/django-inforu-email-backend/)
+[![Test](https://github.com/alon-p/django-inforu-email-backend/actions/workflows/test.yml/badge.svg?branch=main)](https://github.com/alon-p/django-inforu-email-backend/actions/workflows/test.yml)
+[![License](https://img.shields.io/badge/license-BSD--3--Clause-blue)](https://github.com/alon-p/django-inforu-email-backend/blob/main/LICENSE)
+
 A Django email backend that sends emails through [InforU](https://www.inforu.co.il/).
+
+> This is an unofficial, community package. It is not affiliated with, endorsed by or
+> supported by InforU. For problems with the package,
+> [open an issue](https://github.com/alon-p/django-inforu-email-backend/issues) here.
 
 ## Install
 
