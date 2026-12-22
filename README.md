@@ -73,11 +73,15 @@ Open a shell with `python manage.py shell`, and run this with your own address:
 ```python
 from django.core.mail import send_mail
 
-send_mail("Test", "Hello from InforU", None, ["you@example.com"])
+send_mail(
+    subject="Test",
+    message="Hello from InforU",
+    from_email=None,
+    recipient_list=["you@example.com"],
+)
 ```
 
-The arguments are the subject, the message, the sender (`None` means `DEFAULT_FROM_EMAIL`)
-and the recipients.
+`from_email=None` means `DEFAULT_FROM_EMAIL`.
 
 This sends a real email. It returns `1` when InforU accepts it, and raises `InforuAPIError`
 with the reason when it doesn't. Your existing `send_mail()` and `EmailMessage` code needs
