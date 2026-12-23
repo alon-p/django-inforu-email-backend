@@ -1,6 +1,6 @@
 [project]
 name = "django-inforu-email-backend"
-version = "0.1.0"
+version = "0.2.0"
 description = "An unofficial Django email backend that sends emails through InforU"
 license = "BSD-3-Clause"
 license-files = ["LICENSE"]

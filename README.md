@@ -10,7 +10,11 @@ A Django email backend that sends emails through [InforU](https://www.inforu.co.
 > supported by InforU. For problems with the package,
 > [open an issue](https://github.com/alon-p/django-inforu-email-backend/issues) here.
 
-## Install
+## Quick start
+
+Requires Python 3.11+ and Django 5.2+.
+
+**1. Install the package**
 
 ```bash
 pip install django-inforu-email-backend
@@ -18,65 +22,57 @@ pip install django-inforu-email-backend
 uv add django-inforu-email-backend
 ```
 
-Requires Python 3.11+ and Django 5.2+.
+**2. Prepare your InforU account**
 
-## Prepare your InforU account
-
-- Get your API token. The package sends it as `Authorization: Basic <token>`, so you need
-  the part that comes after `Basic`, without the word itself.
+- Get your API token.
 - Ask InforU to whitelist the address you send from, and any reply-to address you use.
 
-## Set the token
+**3. Add this to `settings.py`**
 
-Keep the token out of your code. One way is an environment variable, set where your project
-runs:
+```python
+import os
+
+# Django 6.1 and later
+MAILERS = {
+    "default": {"BACKEND": "django_inforu_email_backend.backend.InforuEmailBackend"},
+}
+# Django 5.2 and 6.0: use this instead of MAILERS
+# EMAIL_BACKEND = "django_inforu_email_backend.backend.InforuEmailBackend"
+
+# The default sender. InforU must have this address whitelisted.
+DEFAULT_FROM_EMAIL = "My Site <no-reply@example.com>"
+
+INFORU = {
+    "AUTH_TOKEN": os.environ["INFORU_AUTH_TOKEN"],
+}
+```
+
+You don't need to add anything to `INSTALLED_APPS`. The optional `INFORU` keys are listed
+under [Settings](#settings).
+
+**4. Set the token where your project runs**
+
+Use only the token itself, without the word `Basic`. If InforU shows you
+`Authorization: Basic dXNlcjp0b2tlbg==`, then:
 
 ```bash
-export INFORU_AUTH_TOKEN="your-token"
+# Correct
+export INFORU_AUTH_TOKEN="dXNlcjp0b2tlbg=="
+
+# Wrong: the package adds "Basic" itself
+# export INFORU_AUTH_TOKEN="Basic dXNlcjp0b2tlbg=="
 ```
 
 The package doesn't read this variable itself. Your settings pass it on, so you can use any
 name or secret store you like.
 
-## Choose the email backend
+## Send an email
 
-Check your Django version with `python -m django --version`, then add **one** of these to
-`settings.py`.
+Use Django's own email API. Existing `send_mail()` and `EmailMessage` code needs no changes.
+To try these examples, run `python manage.py shell` and use your own address. They send real
+emails.
 
-Django 6.1 and later:
-
-```python
-MAILERS = {
-    "default": {"BACKEND": "django_inforu_email_backend.backend.InforuEmailBackend"},
-}
-```
-
-Django 5.2 and 6.0:
-
-```python
-EMAIL_BACKEND = "django_inforu_email_backend.backend.InforuEmailBackend"
-```
-
-You don't need to add anything to `INSTALLED_APPS`.
-
-## Add the sender and token
-
-Also in `settings.py`:
-
-```python
-import os
-
-DEFAULT_FROM_EMAIL = "My Site <no-reply@example.com>"
-INFORU = {"AUTH_TOKEN": os.environ["INFORU_AUTH_TOKEN"]}
-```
-
-`DEFAULT_FROM_EMAIL` is used for emails that don't set their own sender. Its address must be
-one that InforU has whitelisted. `AUTH_TOKEN` is the only required key of `INFORU`; the
-others are listed under [Settings](#settings).
-
-## Send a test email
-
-Open a shell with `python manage.py shell`, and run this with your own address:
+### With `send_mail`
 
 ```python
 from django.core.mail import send_mail
@@ -84,34 +80,39 @@ from django.core.mail import send_mail
 send_mail(
     subject="Test",
     message="Hello from InforU",
-    from_email=None,
+    from_email=None,  # use DEFAULT_FROM_EMAIL
     recipient_list=["you@example.com"],
 )
 ```
 
-`from_email=None` means `DEFAULT_FROM_EMAIL`.
+### With `EmailMessage`
 
-This sends a real email. It returns `1` when InforU accepts it, and raises `InforuAPIError`
-with the reason when it doesn't. Your existing `send_mail()` and `EmailMessage` code needs
-no changes.
+Use it when you need more options, such as a reply-to address or attachments:
+
+```python
+from django.core.mail import EmailMessage
+
+email = EmailMessage(
+    subject="Your report",
+    body="<h1>Hello</h1><p>Your report is attached.</p>",
+    from_email=None,  # use DEFAULT_FROM_EMAIL
+    to=["you@example.com"],
+    reply_to=["support@example.com"],  # must be whitelisted by InforU
+)
+email.content_subtype = "html"  # leave out for a plain-text body
+email.attach("report.csv", "name,total\nDana,42\n", "text/csv")
+email.send()
+```
+
+Both return `1` when InforU accepts the email, and raise `InforuAPIError` with the reason
+when it doesn't. See [Errors](#errors).
 
 ## Settings
 
-All keys go in the `INFORU` dict in `settings.py`. Other keys in it are ignored.
+All keys go in the `INFORU` dict in `settings.py`. Only `AUTH_TOKEN` is required, and keys
+not listed here are ignored.
 
-### Minimal
-
-Only the token is required:
-
-```python
-INFORU = {
-    "AUTH_TOKEN": os.environ["INFORU_AUTH_TOKEN"],
-}
-```
-
-### All settings
-
-Every key the package reads. Apart from the token, leave out any you don't want to change:
+With every key set:
 
 ```python
 INFORU = {
@@ -121,8 +122,6 @@ INFORU = {
     "REQUEST_TIMEOUT_SECONDS": 30,
 }
 ```
-
-### Reference
 
 | Key                       | Required | Default                                              | Meaning                                   |
 |---------------------------|----------|------------------------------------------------------|-------------------------------------------|
@@ -159,3 +158,12 @@ uv run pytest                # run the tests (nothing is sent to InforU)
 uv run ruff check . --fix    # lint
 uv run ruff format .         # format
 ```
+
+## Acknowledgements
+
+This project was inspired by:
+
+- [django-anymail](https://github.com/anymail/django-anymail), which provides Django email
+  backends for many email service providers.
+- Django's documentation on
+  [writing a custom email backend](https://docs.djangoproject.com/en/stable/topics/email/#defining-a-custom-email-backend).
